@@ -3,13 +3,28 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Titanium Client launcher API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: accounts
+    description: Local/offline account management
+  - name: instances
+    description: Game instance management
+  - name: mods
+    description: Mod library and instance mod management
+  - name: versions
+    description: Minecraft version listing
+  - name: settings
+    description: Launcher settings
+  - name: stats
+    description: Dashboard stats
+  - name: news
+    description: Launcher news feed
+
 paths:
   /healthz:
     get:
@@ -24,13 +39,591 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ── Accounts ───────────────────────────────────────────────────────────────
+  /accounts:
+    get:
+      operationId: listAccounts
+      tags: [accounts]
+      summary: List all local accounts
+      responses:
+        "200":
+          description: List of accounts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Account"
+    post:
+      operationId: createAccount
+      tags: [accounts]
+      summary: Create a new local/offline account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AccountInput"
+      responses:
+        "201":
+          description: Created account
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Account"
+
+  /accounts/{id}:
+    delete:
+      operationId: deleteAccount
+      tags: [accounts]
+      summary: Delete an account
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /accounts/{id}/activate:
+    put:
+      operationId: activateAccount
+      tags: [accounts]
+      summary: Set account as active
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Activated account
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Account"
+
+  # ── Instances ──────────────────────────────────────────────────────────────
+  /instances:
+    get:
+      operationId: listInstances
+      tags: [instances]
+      summary: List all game instances
+      responses:
+        "200":
+          description: List of instances
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Instance"
+    post:
+      operationId: createInstance
+      tags: [instances]
+      summary: Create a new game instance
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InstanceInput"
+      responses:
+        "201":
+          description: Created instance
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Instance"
+
+  /instances/{id}:
+    delete:
+      operationId: deleteInstance
+      tags: [instances]
+      summary: Delete a game instance
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /instances/{id}/mods:
+    get:
+      operationId: listInstanceMods
+      tags: [mods]
+      summary: List mods installed in an instance
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Installed mods
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/InstalledMod"
+    post:
+      operationId: addModToInstance
+      tags: [mods]
+      summary: Add a mod to an instance
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ModInstallInput"
+      responses:
+        "201":
+          description: Mod added
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InstalledMod"
+
+  /instances/{id}/mods/{modId}:
+    delete:
+      operationId: removeModFromInstance
+      tags: [mods]
+      summary: Remove a mod from an instance
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: modId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Removed
+
+  # ── Mods ───────────────────────────────────────────────────────────────────
+  /mods/search:
+    get:
+      operationId: searchMods
+      tags: [mods]
+      summary: Search mods via Modrinth
+      parameters:
+        - name: query
+          in: query
+          schema:
+            type: string
+        - name: version
+          in: query
+          schema:
+            type: string
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: loader
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        "200":
+          description: Search results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ModSearchResult"
+
+  /mods/featured:
+    get:
+      operationId: getFeaturedMods
+      tags: [mods]
+      summary: Get featured/popular mods
+      responses:
+        "200":
+          description: Featured mods
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ModEntry"
+
+  # ── Versions ───────────────────────────────────────────────────────────────
+  /versions:
+    get:
+      operationId: listVersions
+      tags: [versions]
+      summary: List supported Minecraft versions
+      responses:
+        "200":
+          description: Version list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/McVersion"
+
+  # ── Settings ───────────────────────────────────────────────────────────────
+  /settings:
+    get:
+      operationId: getSettings
+      tags: [settings]
+      summary: Get launcher settings
+      responses:
+        "200":
+          description: Settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Settings"
+    put:
+      operationId: updateSettings
+      tags: [settings]
+      summary: Update launcher settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SettingsInput"
+      responses:
+        "200":
+          description: Updated settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Settings"
+
+  # ── Stats ──────────────────────────────────────────────────────────────────
+  /stats:
+    get:
+      operationId: getStats
+      tags: [stats]
+      summary: Get launcher dashboard stats
+      responses:
+        "200":
+          description: Stats summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LauncherStats"
+
+  # ── News ───────────────────────────────────────────────────────────────────
+  /news:
+    get:
+      operationId: listNews
+      tags: [news]
+      summary: Get launcher news feed
+      responses:
+        "200":
+          description: News items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/NewsItem"
+
 components:
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
         status:
           type: string
-      required:
-        - status
 
+    # ── Account ──────────────────────────────────────────────────────────────
+    Account:
+      type: object
+      required: [id, username, type, isActive, createdAt]
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        type:
+          type: string
+          enum: [local, offline]
+        skinColor:
+          type: ["string", "null"]
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+
+    AccountInput:
+      type: object
+      required: [username]
+      properties:
+        username:
+          type: string
+          minLength: 3
+          maxLength: 16
+        type:
+          type: string
+          enum: [local, offline]
+          default: local
+        skinColor:
+          type: string
+
+    # ── Instance ─────────────────────────────────────────────────────────────
+    Instance:
+      type: object
+      required: [id, name, mcVersion, loader, createdAt, modCount]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        mcVersion:
+          type: string
+        loader:
+          type: string
+          enum: [vanilla, fabric, forge, neoforge]
+        loaderVersion:
+          type: ["string", "null"]
+        icon:
+          type: ["string", "null"]
+        playTime:
+          type: integer
+          description: Playtime in minutes
+        lastPlayed:
+          type: ["string", "null"]
+        modCount:
+          type: integer
+        createdAt:
+          type: string
+
+    InstanceInput:
+      type: object
+      required: [name, mcVersion, loader]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        mcVersion:
+          type: string
+        loader:
+          type: string
+          enum: [vanilla, fabric, forge, neoforge]
+        loaderVersion:
+          type: string
+        icon:
+          type: string
+
+    # ── Mods ─────────────────────────────────────────────────────────────────
+    ModEntry:
+      type: object
+      required: [id, slug, title, description, downloads, categories, iconUrl, source]
+      properties:
+        id:
+          type: string
+        slug:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        downloads:
+          type: integer
+        followers:
+          type: integer
+        categories:
+          type: array
+          items:
+            type: string
+        iconUrl:
+          type: ["string", "null"]
+        source:
+          type: string
+          enum: [modrinth, curseforge]
+        loaders:
+          type: array
+          items:
+            type: string
+        versions:
+          type: array
+          items:
+            type: string
+
+    ModSearchResult:
+      type: object
+      required: [hits, totalHits, limit, offset]
+      properties:
+        hits:
+          type: array
+          items:
+            $ref: "#/components/schemas/ModEntry"
+        totalHits:
+          type: integer
+        limit:
+          type: integer
+        offset:
+          type: integer
+
+    InstalledMod:
+      type: object
+      required: [id, instanceId, modId, title, version, source, installedAt]
+      properties:
+        id:
+          type: integer
+        instanceId:
+          type: integer
+        modId:
+          type: string
+        title:
+          type: string
+        version:
+          type: string
+        source:
+          type: string
+          enum: [modrinth, curseforge]
+        iconUrl:
+          type: ["string", "null"]
+        enabled:
+          type: boolean
+        installedAt:
+          type: string
+
+    ModInstallInput:
+      type: object
+      required: [modId, title, version, source]
+      properties:
+        modId:
+          type: string
+        title:
+          type: string
+        version:
+          type: string
+        source:
+          type: string
+          enum: [modrinth, curseforge]
+        iconUrl:
+          type: string
+
+    # ── Versions ─────────────────────────────────────────────────────────────
+    McVersion:
+      type: object
+      required: [id, type, releaseDate, supported]
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          enum: [release, snapshot, old_beta, old_alpha]
+        releaseDate:
+          type: string
+        supported:
+          type: boolean
+        loaders:
+          type: array
+          items:
+            type: string
+
+    # ── Settings ─────────────────────────────────────────────────────────────
+    Settings:
+      type: object
+      required: [allocatedRamMb, javaPath, launcherTheme, closeOnLaunch, showSnapshots]
+      properties:
+        allocatedRamMb:
+          type: integer
+        javaPath:
+          type: string
+        launcherTheme:
+          type: string
+          enum: [dark, darker, amoled]
+        closeOnLaunch:
+          type: boolean
+        showSnapshots:
+          type: boolean
+        jvmArgs:
+          type: string
+        gameDir:
+          type: string
+
+    SettingsInput:
+      type: object
+      properties:
+        allocatedRamMb:
+          type: integer
+        javaPath:
+          type: string
+        launcherTheme:
+          type: string
+          enum: [dark, darker, amoled]
+        closeOnLaunch:
+          type: boolean
+        showSnapshots:
+          type: boolean
+        jvmArgs:
+          type: string
+        gameDir:
+          type: string
+
+    # ── Stats ─────────────────────────────────────────────────────────────────
+    LauncherStats:
+      type: object
+      required: [totalInstances, totalMods, totalAccounts, activeAccount, recentInstances]
+      properties:
+        totalInstances:
+          type: integer
+        totalMods:
+          type: integer
+        totalAccounts:
+          type: integer
+        activeAccount:
+          $ref: "#/components/schemas/Account"
+        recentInstances:
+          type: array
+          items:
+            $ref: "#/components/schemas/Instance"
+
+    # ── News ──────────────────────────────────────────────────────────────────
+    NewsItem:
+      type: object
+      required: [id, title, summary, date, category]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        summary:
+          type: string
+        imageUrl:
+          type: ["string", "null"]
+        date:
+          type: string
+        category:
+          type: string
+          enum: [update, feature, community, security]
+        url:
+          type: ["string", "null"]
