@@ -1,4 +1,4 @@
-name: Build Desktop Installers
+name: Build Windows Installer
 
 on:
   push:
@@ -7,31 +7,16 @@ on:
       - 'apps/electron-launcher/**'
       - 'artifacts/titanium-client/**'
       - 'lib/**'
+      - '.github/workflows/build-desktop.yml'
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  build:
-    strategy:
-      matrix:
-        include:
-          - os: windows-latest
-            platform: win
-            artifact: "apps/electron-launcher/release/*.exe"
-            label: Windows
-          - os: ubuntu-latest
-            platform: linux
-            artifact: "apps/electron-launcher/release/*.AppImage"
-            label: Linux
-          - os: macos-latest
-            platform: mac
-            artifact: "apps/electron-launcher/release/*.dmg"
-            label: macOS
-
-    runs-on: ${{ matrix.os }}
-    name: Build ${{ matrix.label }}
+  build-windows:
+    runs-on: windows-latest
+    name: Build Windows .exe
 
     steps:
       - uses: actions/checkout@v4
@@ -46,51 +31,42 @@ jobs:
           cache: pnpm
 
       - name: Install dependencies
-        run: pnpm install --no-frozen-lockfile
+        shell: bash
+        run: pnpm install --frozen-lockfile
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
 
       - name: Build frontend
         shell: bash
-        run: BASE_PATH=/ PORT=8080 pnpm --filter @workspace/titanium-client run build
+        run: pnpm --filter @workspace/titanium-client run build
         env:
           NODE_ENV: production
           BASE_PATH: /
           PORT: "8080"
 
-      - name: Copy frontend to electron package
+      - name: Copy frontend into electron package
         shell: bash
         run: |
-          mkdir -p apps/electron-launcher/frontend
           rm -rf apps/electron-launcher/frontend
-          cp -r artifacts/titanium-client/dist/public apps/electron-launcher/frontend
+          mkdir -p apps/electron-launcher/frontend
+          cp -r artifacts/titanium-client/dist/public/. apps/electron-launcher/frontend/
 
       - name: Compile TypeScript
+        shell: bash
         run: pnpm --filter @workspace/electron-launcher run build:ts
 
-      - name: Build Electron installer
-        run: pnpm --filter @workspace/electron-launcher exec electron-builder --${{ matrix.platform }} --publish never
+      - name: Build Windows installer
+        shell: bash
+        run: pnpm --filter @workspace/electron-launcher exec electron-builder --win --publish never
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Upload installer
         uses: actions/upload-artifact@v4
         with:
-          name: TitaniumClient-${{ matrix.label }}
-          path: ${{ matrix.artifact }}
+          name: TitaniumClient-Windows
+          path: apps/electron-launcher/release/*.exe
           retention-days: 30
-
-  release:
-    needs: build
-    runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main'
-    name: Create Release
-
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Download all artifacts
-        uses: actions/download-artifact@v4
-        with:
-          path: installers
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
@@ -98,20 +74,15 @@ jobs:
           tag_name: v1.0.0-build-${{ github.run_number }}
           name: "Titanium Client v1.0.0 (Build ${{ github.run_number }})"
           body: |
-            ## Titanium Client Desktop App
-
-            Download the installer for your platform below.
+            ## Titanium Client — Windows Installer
 
             ### Requirements
             - **Java 17+** — [Download from Adoptium](https://adoptium.net)
 
             ### Installation
-            - **Windows**: Run the `.exe` installer
-            - **Linux**: Make the `.AppImage` executable (`chmod +x`) then run it
-            - **macOS**: Open the `.dmg` and drag to Applications
-
-            > ⚠️ Windows may show a SmartScreen warning since the app is unsigned. Click **More info → Run anyway**.
-          files: installers/**/*
+            - Run the `.exe` installer
+            - Windows may show a SmartScreen warning — click **More info → Run anyway**
+          files: apps/electron-launcher/release/*.exe
           draft: false
           prerelease: false
         env:
