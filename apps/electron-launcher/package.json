@@ -1,0 +1,75 @@
+{
+  "name": "@workspace/electron-launcher",
+  "version": "1.0.0",
+  "description": "Titanium Client — Minecraft Launcher Desktop App",
+  "main": "dist/main.js",
+  "private": true,
+  "scripts": {
+    "build:frontend": "BASE_PATH=/ PORT=0 pnpm --filter @workspace/titanium-client run build",
+    "copy:frontend": "cp -r ../../artifacts/titanium-client/dist/public ./frontend",
+    "build:ts": "tsc -p tsconfig.json",
+    "build": "pnpm run build:frontend && pnpm run copy:frontend && pnpm run build:ts && electron-builder",
+    "build:win": "pnpm run build:frontend && pnpm run copy:frontend && pnpm run build:ts && electron-builder --win",
+    "build:linux": "pnpm run build:frontend && pnpm run copy:frontend && pnpm run build:ts && electron-builder --linux",
+    "build:mac": "pnpm run build:frontend && pnpm run copy:frontend && pnpm run build:ts && electron-builder --mac",
+    "dev": "pnpm run build:frontend && pnpm run copy:frontend && pnpm run build:ts && electron dist/main.js",
+    "pack": "pnpm run build:frontend && pnpm run copy:frontend && pnpm run build:ts && electron-builder --dir"
+  },
+  "dependencies": {
+    "adm-zip": "^0.5.16",
+    "cors": "^2.8.6",
+    "electron-store": "^8.2.0",
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "@types/adm-zip": "^0.5.5",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^4.17.21",
+    "@types/node": "^20.17.0",
+    "electron": "^32.3.3",
+    "electron-builder": "^25.1.8",
+    "typescript": "^5.6.3"
+  },
+  "build": {
+    "appId": "com.titaniumclient.launcher",
+    "productName": "Titanium Client",
+    "copyright": "Copyright 2026 Titanium Client",
+    "directories": {
+      "output": "release",
+      "buildResources": "assets"
+    },
+    "files": [
+      "dist/**/*",
+      "frontend/**/*",
+      "!node_modules/**/*"
+    ],
+    "asar": true,
+    "win": {
+      "target": [
+        { "target": "nsis", "arch": ["x64"] },
+        { "target": "portable", "arch": ["x64"] }
+      ],
+      "icon": "assets/icon.ico"
+    },
+    "mac": {
+      "target": [{ "target": "dmg", "arch": ["x64", "arm64"] }],
+      "icon": "assets/icon.icns",
+      "category": "public.app-category.games"
+    },
+    "linux": {
+      "target": [
+        { "target": "AppImage", "arch": ["x64"] },
+        { "target": "deb", "arch": ["x64"] }
+      ],
+      "icon": "assets/icon.png",
+      "category": "Game"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Titanium Client"
+    }
+  }
+}
