@@ -5,7 +5,8 @@ import {
   Puzzle, 
   Users, 
   Settings, 
-  Rocket 
+  Rocket,
+  Download,
 } from 'lucide-react';
 import React from 'react';
 import { cn } from '@/lib/utils';
@@ -17,6 +18,7 @@ const NAV_ITEMS = [
   { href: '/mods', label: 'Mod Library', icon: Puzzle },
   { href: '/accounts', label: 'Accounts', icon: Users },
   { href: '/settings', label: 'Settings', icon: Settings },
+  { href: '/download', label: 'Download', icon: Download },
 ];
 
 export function Shell({ children }: { children: React.ReactNode }) {

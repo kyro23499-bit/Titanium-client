@@ -7,6 +7,7 @@ import versionsRouter from "./versions";
 import settingsRouter from "./settings";
 import statsRouter from "./stats";
 import newsRouter from "./news";
+import downloadRouter from "./download";
 
 const router: IRouter = Router();
 
@@ -18,5 +19,6 @@ router.use("/versions", versionsRouter);
 router.use("/settings", settingsRouter);
 router.use("/stats", statsRouter);
 router.use("/news", newsRouter);
+router.use(downloadRouter);
 
 export default router;

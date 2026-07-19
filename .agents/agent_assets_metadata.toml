@@ -1,0 +1,14 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "zO5HU2P5PB_ARg3Ue_ZWR"
+uri = "file://apps/electron-launcher/release/Titanium%20Client-1.0.0.AppImage"
+type = "unspecified"
+title = "Titanium Client 1.0.0 — Linux AppImage"
+
+[[outputs]]
+id = "Zbbl3D75eCOCTwR4B9mZ8"
+uri = "file://apps/electron-launcher/release/TitaniumClient-1.0.0.AppImage"
+type = "unspecified"
+title = "Titanium Client 1.0.0 — Linux AppImage"

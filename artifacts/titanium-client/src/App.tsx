@@ -10,6 +10,7 @@ import Instances from './pages/Instances';
 import Mods from './pages/Mods';
 import Accounts from './pages/Accounts';
 import Settings from './pages/Settings';
+import Download from './pages/Download';
 import NotFound from './pages/not-found';
 
 const queryClient = new QueryClient({
@@ -30,6 +31,7 @@ function Router() {
         <Route path="/mods" component={Mods} />
         <Route path="/accounts" component={Accounts} />
         <Route path="/settings" component={Settings} />
+        <Route path="/download" component={Download} />
         <Route component={NotFound} />
       </Switch>
     </Shell>
