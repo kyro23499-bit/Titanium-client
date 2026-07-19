@@ -46,12 +46,15 @@ jobs:
           cache: pnpm
 
       - name: Install dependencies
-        run: pnpm install
+        run: pnpm install --no-frozen-lockfile
 
       - name: Build frontend
+        shell: bash
         run: BASE_PATH=/ PORT=8080 pnpm --filter @workspace/titanium-client run build
         env:
           NODE_ENV: production
+          BASE_PATH: /
+          PORT: "8080"
 
       - name: Copy frontend to electron package
         shell: bash
